@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ammonia screening of storm drain outfalls | Passaic River Water Watch</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #fcfcfb; --panel: #ffffff; --line: #e3e2dc;
+    --ink: #0b0b0b; --ink2: #52514e; --ink3: #7b7a74;
+    --blue: #2a78d6; --blue-dark: #1c5cab; --blue-light: #86b6ef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  nav { font-size: 14px; margin-bottom: 16px; }
+  nav a { color: #1c5cab; margin-right: 16px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 40px 0 4px; }
+  h3 { font-size: 16px; margin: 20px 0 4px; }
+  p { margin: 8px 0; }
+  .sub { color: var(--ink2); max-width: 72ch; }
+  .note { color: var(--ink2); font-size: 14px; max-width: 80ch; }
+  a { color: #1c5cab; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0 0; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .tile b { display: block; font-size: 26px; line-height: 1.2; }
+  .tile span { color: var(--ink2); font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-top: 12px; }
+  .callout { border-left: 4px solid #0b0b0b; background: #f4f3ef; padding: 10px 14px; border-radius: 4px; margin-top: 16px; max-width: 80ch; font-size: 15px; }
+  #map { height: 420px; border-radius: 6px; margin-top: 12px; background: #eef1f3; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); margin-top: 10px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 12px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--ink2); }
+  #tip { position: fixed; pointer-events: none; background: #0b0b0b; color: #fff; font-size: 13px; line-height: 1.4;
+    padding: 8px 10px; border-radius: 6px; max-width: 300px; display: none; z-index: 2000; }
+  ol.steps li, ul.read li { margin: 4px 0; }
+  ol.steps, ul.read { max-width: 80ch; padding-left: 22px; }
+  pre { background: #f4f3ef; border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 13px; }
+  @media print {
+    nav, #map, .noprint { display: none; }
+    .panel { border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">E. coli source map</a><a href="ammonia.html" aria-current="page">Ammonia screening</a></nav>
+
+  <h1>Ammonia screening of storm drain outfalls</h1>
+  <p class="sub">After several dry days, a storm drain should carry little or no water. This page tracks ammonia
+  readings in water flowing from the outfall pipes near the Nereid Boat Club dock, as a screening check for
+  sewage reaching the storm drains.</p>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="status"></div>
+
+  <h2>1. Readings by pipe</h2>
+  <p class="sub">Each dot is one reading in water flowing from the pipe. The dashed line marks 1 ppm, the level
+  that national outfall-screening guidance treats as a positive sign of sewage. Hover a dot for details.</p>
+  <div class="panel">
+    <div id="chart" class="scroll"></div>
+    <p class="note" id="chartNote"></p>
+  </div>
+
+  <h2>2. Where the pipes are</h2>
+  <p class="sub">Pipes are shaded by their most recent reading. Gray pipes have not been tested yet.</p>
+  <div class="panel noprint">
+    <div id="map" aria-label="Map of tested outfall pipes"></div>
+    <div class="legend">
+      <span><i style="background:#0d366b"></i>Latest reading 3 ppm or more</span>
+      <span><i style="background:#3987e5"></i>1 to under 3 ppm</span>
+      <span><i style="background:#cde2fb;border:1px solid #86b6ef"></i>Under 1 ppm</span>
+      <span><i style="background:#fff;border:2px solid #7b7a74"></i>Not tested yet</span>
+    </div>
+    <p class="note">The position of the pipe at the boathouse is approximate: it is drawn on the borough's map but is not in the state outfall list.</p>
+  </div>
+
+  <h2>3. Full log</h2>
+  <div class="panel">
+    <div class="scroll"><table id="log"></table></div>
+  </div>
+
+  <h2>What the numbers mean</h2>
+  <ul class="read">
+    <li><b>Benchmark.</b> EPA's illicit discharge guidance (Center for Watershed Protection, 2004) treats ammonia above 1 mg/L (1 ppm) in outfall flow as a positive indicator of sewage. Some cities act on lower levels; Baltimore starts an investigation at 0.3 mg/L.</li>
+    <li><b>Dry-weather flow matters on its own.</b> A storm pipe running steadily after days without rain or snow means water is entering it from somewhere other than rain.</li>
+    <li><b>Test strips are a screen, not a lab result.</b> Their color steps are coarse, so readings are best read as low, borderline or high. A reading at the top of the scale means at least that value.</li>
+    <li><b>Tide can mislead.</b> On a falling tide, a pipe whose mouth was underwater at high tide drains river water back out. A river reading next to each pipe shows whether the pipe is actually higher than the river.</li>
+    <li><b>Ammonia does not identify the source by itself.</b> Pairing it with an E. coli plate from the same flow, and later a human DNA marker test (HF183) by a lab, is what links a pipe to human sewage.</li>
+  </ul>
+
+  <h2>Field protocol for each visit</h2>
+  <div class="panel">
+    <ol class="steps">
+      <li>Go after at least 3 days with no rain or snowmelt, as close to low tide as possible. Note the exact time.</li>
+      <li>Test a <b>blank</b> first: one strip in tap or bottled water. It should read near 0.</li>
+      <li>At each pipe, note whether it is dry, damp or flowing, plus color, smell, suds and floating material.</li>
+      <li>If flowing, catch the flow in a clean cup and test it. Do not dip into puddles or river water by the pipe.</li>
+      <li>Test the <b>river</b> a few yards from the pipe for comparison.</li>
+      <li>Photograph each strip next to the color chart, and take a short video of the flow.</li>
+      <li>When a pipe reads high, plate an E. coli sample from the same flow.</li>
+      <li>Record dry pipes too. Several dry visits is a result.</li>
+    </ol>
+    <p class="note">Safety and access: only from public land or the club grounds with permission; stay off the riprap, which is slick; wear gloves.</p>
+  </div>
+
+  <h2 class="noprint">Adding a visit</h2>
+  <div class="noprint">
+    <p class="sub">Add a new entry to the <code>visits</code> list in <code>data/ammonia-log.json</code>. Site IDs are listed in the same file. Use <code>null</code> for anything not measured.</p>
+<pre>{
+  "date": "2026-12-20", "time": "15:40",
+  "tide": "Near low", "rain_before": "No rain or snow for 4 days",
+  "blank_ppm": 0,
+  "notes": "",
+  "readings": [
+    {"site": "NBC-PIPE", "source": "pipe flow", "flow": "flowing", "ammonia_ppm": 6.0, "notes": "gray, faint odor"},
+    {"site": "NBC-PIPE", "source": "river",     "flow": null,      "ammonia_ppm": 0.5},
+    {"site": "56144",    "source": "pipe flow", "flow": "dry",     "ammonia_ppm": null}
+  ]
+}</pre>
+  </div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="ammonia.js?v=1"></script>
+</body>
+</html>
