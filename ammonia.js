@@ -59,14 +59,15 @@
 
     // tiles
     var tested = Object.keys(latest);
-    var flowingDry = tested.filter(function (id) { return latest[id].x.r.flow === 'flowing'; }).length;
+    var flowKnown = tested.filter(function (id) { var f = latest[id].x.r.flow; return f && f !== 'not recorded'; });
+    var flowingDry = flowKnown.filter(function (id) { return latest[id].x.r.flow === 'flowing'; }).length;
     var vals = pipeRows.map(function (x) { return x.r.ammonia_ppm; }).filter(function (v) { return v != null; });
     var hi = vals.length ? Math.max.apply(null, vals) : null;
     var over = tested.filter(function (id) { var v = latest[id].x.r.ammonia_ppm; return v != null && v >= BENCH; }).length;
     var tiles = [
       [String(d.visits.length), d.visits.length === 1 ? 'screening visit' : 'screening visits'],
       [tested.length + ' of ' + order.length, 'mapped pipes tested'],
-      [flowingDry + ' of ' + tested.length, 'tested pipes flowing in dry weather (latest visit)'],
+      [flowKnown.length ? flowingDry + ' of ' + flowKnown.length : 'not recorded', 'tested pipes flowing (latest visit)'],
       [over + ' of ' + tested.length, 'tested pipes at or above 1 ppm (latest visit)'],
       [hi == null ? 'n/a' : ppmText(hi, max), 'highest reading']
     ];
@@ -78,7 +79,11 @@
     var hasBlank = lv.blank_ppm != null;
     var msg = '<b>Status after ' + fmtDate(lv.date) + ':</b> ';
     if (over) msg += over + ' of ' + tested.length + ' tested pipes were flowing in dry weather with ammonia at or above the 1 ppm screening level. This is a lead, not a confirmed sewage source. ';
-    else msg += 'No tested pipe was at or above the 1 ppm screening level. ';
+    else {
+      msg += 'No tested pipe was at or above the 1 ppm screening level. ';
+      var earlier = d.visits.slice(0, -1).filter(function (v) { return v.readings.some(function (r) { return r.source !== 'river' && r.ammonia_ppm != null && r.ammonia_ppm >= BENCH; }); });
+      if (earlier.length) msg += 'This disagrees with ' + earlier.map(function (v) { return fmtDate(v.date); }).join(', ') + ', when readings were at or above 1 ppm, so the results are inconclusive: the discharge may be intermittent, or one set of readings may be off. More dry-weather visits on different days and times are needed. ';
+    }
     var need = [];
     if (!hasRiver) need.push('a river reading next to each pipe');
     if (!hasBlank) need.push('a blank strip');
