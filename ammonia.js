@@ -136,21 +136,27 @@
         (q.r.flow ? '<br>Pipe: ' + esc(q.r.flow) : '') + '<br>Tide: ' + esc(q.v.tide || 'not noted') +
         (q.r.notes ? '<br><i>' + esc(q.r.notes) + '</i>' : '') + (q.v.quality === 'suspect' ? '<br><b>Flagged:</b> ' + esc(q.v.quality_note) : ''));
     });
-    $('chartNote').textContent = 'Dark dots are each pipe\u2019s latest reading, lighter dots are earlier visits, and open dots are river readings taken beside the pipe, and gray dashed dots are flagged readings (likely testing error) that are not used in the summary. Readings at the top of the strip scale are drawn at the scale maximum.';
+    $('chartNote').textContent = 'Dark dots are each pipe\u2019s latest reading, lighter dots are earlier visits, and open dots are river readings taken beside the pipe.' + (suspect.length ? ' Gray dashed dots are flagged readings that are not used in the summary.' : '') + ' Readings at the top of the strip scale are drawn at the scale maximum.';
 
-    // log table
-    var t = '<thead><tr><th>Date</th><th>Time</th><th>Site</th><th>Sample</th><th>Pipe flow</th><th class="num">Ammonia</th><th>Tide</th><th>Weather before</th><th class="num">Blank</th><th class="num">River</th><th>Notes</th></tr></thead><tbody>';
+    // log: one block per visit, newest first
+    var t = '';
     d.visits.slice().reverse().forEach(function (v) {
-      v.readings.forEach(function (r, ri) {
+      t += '<div class="visit"><h3>' + fmtDate(v.date) + ', ' + esc(v.time) + '</h3><dl class="meta">' +
+        '<dt>Tide</dt><dd>' + esc(v.tide || 'not recorded') + '</dd>' +
+        '<dt>Weather before</dt><dd>' + esc(v.rain_before || 'not recorded') + '</dd>' +
+        '<dt>Blank</dt><dd>' + (v.blank_ppm == null ? 'not taken' : v.blank_ppm + ' ppm') + '</dd>' +
+        '<dt>River</dt><dd>' + (v.river_ppm == null ? 'not taken' : v.river_ppm + ' ppm') + '</dd>' +
+        (v.quality === 'suspect' ? '<dt>Flagged</dt><dd>' + esc(v.quality_note) + '</dd>' : '') +
+        (v.notes ? '<dt>Notes</dt><dd>' + esc(v.notes) + '</dd>' : '') + '</dl>' +
+        '<table><thead><tr><th>Pipe</th><th>Sample</th><th>Pipe flow</th><th class="num">Ammonia</th><th>Notes</th></tr></thead><tbody>';
+      v.readings.forEach(function (r) {
         var site = sites[r.site] || { name: r.site };
-        t += '<tr><td class="nowrap">' + fmtDate(v.date) + '</td><td>' + esc(v.time) + '</td><td>' + esc(site.name) +
-          (site.state_id ? '<br><span class="note">' + esc(site.state_id) + '</span>' : '') + '</td><td>' + esc(r.source || '') +
-          '</td><td>' + esc(r.flow || '') + '</td><td class="num">' + ppmText(r.ammonia_ppm, max) + '</td><td>' + esc(v.tide || '') +
-          '</td><td>' + esc(v.rain_before || '') + '</td><td class="num">' + (v.blank_ppm == null ? 'not taken' : v.blank_ppm + ' ppm') + '</td><td class="num">' + (v.river_ppm == null ? 'not taken' : v.river_ppm + ' ppm') +
-          '</td><td>' + (v.quality === 'suspect' && ri === 0 ? '<b>Flagged: </b>' + esc(v.quality_note) + ' ' : '') + esc([r.notes, ri === 0 ? v.notes : ''].filter(Boolean).join(' ')) + '</td></tr>';
+        t += '<tr><td>' + esc(site.name) + (site.state_id ? '<br><span class="note">' + esc(site.state_id) + '</span>' : '') + '</td><td>' +
+          esc(r.source || '') + '</td><td>' + esc(r.flow || '') + '</td><td class="num">' + ppmText(r.ammonia_ppm, max) + '</td><td>' + esc(r.notes || '') + '</td></tr>';
       });
+      t += '</tbody></table></div>';
     });
-    $('log').innerHTML = t + '</tbody>';
+    $('log').innerHTML = t;
 
     // map
     try {

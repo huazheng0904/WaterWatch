@@ -43,12 +43,23 @@
   svg text { font: 12px system-ui, sans-serif; fill: var(--ink2); }
   #tip { position: fixed; pointer-events: none; background: #0b0b0b; color: #fff; font-size: 13px; line-height: 1.4;
     padding: 8px 10px; border-radius: 6px; max-width: 300px; display: none; z-index: 2000; }
+  .visit { margin-bottom: 20px; }
+  .visit h3 { margin: 4px 0 6px; }
+  dl.meta { display: grid; grid-template-columns: 130px 1fr; gap: 2px 12px; font-size: 14px; margin: 0 0 4px; max-width: 80ch; }
+  dl.meta dt { color: var(--ink2); }
+  dl.meta dd { margin: 0; }
   ol.steps li, ul.read li { margin: 4px 0; }
   ol.steps, ul.read { max-width: 80ch; padding-left: 22px; }
   pre { background: #f4f3ef; border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 13px; }
   @media print {
     nav, #map, .noprint { display: none; }
     .panel { border: none; padding: 0; }
+    .scroll { overflow: visible; }
+    body { font-size: 13px; }
+    table, dl.meta { font-size: 11px; }
+    th, td { padding: 3px 6px; }
+    .visit, tr { break-inside: avoid; }
+    h2 { break-after: avoid; }
   }
 </style>
 </head>
@@ -72,8 +83,8 @@
     <p class="note" id="chartNote"></p>
   </div>
 
-  <h2>2. Where the pipes are</h2>
-  <p class="sub">Pipes are shaded by their most recent reading. Gray pipes have not been tested yet.</p>
+  <h2 class="noprint">2. Where the pipes are</h2>
+  <p class="sub noprint">Pipes are shaded by their most recent reading. Gray pipes have not been tested yet.</p>
   <div class="panel noprint">
     <div id="map" aria-label="Map of tested outfall pipes"></div>
     <div class="legend">
@@ -87,7 +98,7 @@
 
   <h2>3. Full log</h2>
   <div class="panel">
-    <div class="scroll"><table id="log"></table></div>
+    <div id="log" class="scroll"></div>
   </div>
 
   <h2>What the numbers mean</h2>
@@ -133,6 +144,6 @@
 </main>
 <div id="tip" role="tooltip"></div>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="ammonia.js?v=6"></script>
+<script src="ammonia.js?v=8"></script>
 </body>
 </html>
