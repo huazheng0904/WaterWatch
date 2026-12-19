@@ -68,7 +68,7 @@
     {
       "date": "2026-12-13",
       "time": "16:15",
-      "tide": "Lowish (falling)",
+      "tide": "Falling, about 2 h before low (NOAA prediction, East Rutherford station 8530403: high 10:41 am, low 6:14 pm)",
       "rain_before": "No rain or snow in the days before",
       "blank_ppm": null,
       "notes": "First screening visit. No river reference reading or blank was taken.",
@@ -99,7 +99,7 @@
     {
       "date": "2026-12-19",
       "time": "12:40",
-      "tide": "Not recorded",
+      "tide": "Rising, about 1.5 h after low (NOAA prediction, East Rutherford station 8530403: low 11:12 am, high 3:40 pm)",
       "rain_before": "Not recorded",
       "blank_ppm": 0.0,
       "notes": "Second screening visit, same three pipes. None of the pipes was flowing; strips were dipped in the water at each pipe mouth and all read 0. Blank 0 ppm, river 0 ppm.",
