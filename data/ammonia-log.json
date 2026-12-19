@@ -92,7 +92,9 @@
           "flow": "flowing",
           "ammonia_ppm": 3.0
         }
-      ]
+      ],
+      "quality": "suspect",
+      "quality_note": "Likely testing error: this was the first time using the strips, and the testing method was not yet followed correctly. Kept in the log for transparency but not used in the summary. The repeat visit on December 19 read 0."
     },
     {
       "date": "2026-12-19",
