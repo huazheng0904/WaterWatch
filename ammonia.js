@@ -53,22 +53,25 @@
     var pipeRows = rows.filter(function (x) { return x.r.source !== 'river'; });
     var latest = {};
     pipeRows.forEach(function (x) {
+      if (x.r.ammonia_ppm == null) return;
       var key = x.v.date + ' ' + x.v.time;
       if (!latest[x.r.site] || key >= latest[x.r.site].key) latest[x.r.site] = { key: key, x: x };
     });
 
     // tiles
     var tested = Object.keys(latest);
-    var flowKnown = tested.filter(function (id) { var f = latest[id].x.r.flow; return f && f !== 'not recorded'; });
+    var lastVisit = d.visits[d.visits.length - 1];
+    var flowKnown = tested.filter(function (id) { var f = latest[id].x.r.flow; return latest[id].x.v === lastVisit && f && f !== 'not recorded'; });
     var flowingDry = flowKnown.filter(function (id) { return latest[id].x.r.flow === 'flowing'; }).length;
     var vals = pipeRows.map(function (x) { return x.r.ammonia_ppm; }).filter(function (v) { return v != null; });
     var hi = vals.length ? Math.max.apply(null, vals) : null;
-    var over = tested.filter(function (id) { var v = latest[id].x.r.ammonia_ppm; return v != null && v >= BENCH; }).length;
+    var lastTested = tested.filter(function (id) { return latest[id].x.v === lastVisit; });
+    var over = lastTested.filter(function (id) { var v = latest[id].x.r.ammonia_ppm; return v != null && v >= BENCH; }).length;
     var tiles = [
       [String(d.visits.length), d.visits.length === 1 ? 'screening visit' : 'screening visits'],
       [tested.length + ' of ' + order.length, 'mapped pipes tested'],
       [flowKnown.length ? flowingDry + ' of ' + flowKnown.length : 'not recorded', 'tested pipes flowing (latest visit)'],
-      [over + ' of ' + tested.length, 'tested pipes at or above 1 ppm (latest visit)'],
+      [over + ' of ' + lastTested.length, 'pipes at or above 1 ppm on the latest visit'],
       [hi == null ? 'n/a' : ppmText(hi, max), 'highest reading']
     ];
     $('tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join('');
@@ -78,7 +81,7 @@
     var hasRiver = lv.readings.some(function (r) { return r.source === 'river' && r.ammonia_ppm != null; });
     var hasBlank = lv.blank_ppm != null;
     var msg = '<b>Status after ' + fmtDate(lv.date) + ':</b> ';
-    if (over) msg += over + ' of ' + tested.length + ' tested pipes were flowing in dry weather with ammonia at or above the 1 ppm screening level. This is a lead, not a confirmed sewage source. ';
+    if (over) msg += over + ' of ' + lastTested.length + ' tested pipes were flowing in dry weather with ammonia at or above the 1 ppm screening level. This is a lead, not a confirmed sewage source. ';
     else {
       msg += 'No tested pipe was at or above the 1 ppm screening level. ';
       var earlier = d.visits.slice(0, -1).filter(function (v) { return v.readings.some(function (r) { return r.source !== 'river' && r.ammonia_ppm != null && r.ammonia_ppm >= BENCH; }); });

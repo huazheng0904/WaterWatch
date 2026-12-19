@@ -96,20 +96,14 @@
     },
     {
       "date": "2026-12-19",
-      "time": "12:30",
+      "time": "12:40",
       "tide": "Not recorded",
       "rain_before": "Not recorded",
       "blank_ppm": null,
-      "notes": "Second screening visit, same three pipes as December 13. All three read 0, disagreeing with the first visit. Flow, tide, blank and river readings not recorded.",
+      "notes": "Second screening visit. The club pipe and 56143 both read 0, disagreeing with December 13; 56144 was not tested. Flow, tide, blank and river readings not recorded.",
       "readings": [
         {
           "site": "NBC-PIPE",
-          "source": "pipe flow",
-          "flow": "not recorded",
-          "ammonia_ppm": 0.0
-        },
-        {
-          "site": "56144",
           "source": "pipe flow",
           "flow": "not recorded",
           "ammonia_ppm": 0.0
@@ -119,6 +113,13 @@
           "source": "pipe flow",
           "flow": "not recorded",
           "ammonia_ppm": 0.0
+        },
+        {
+          "site": "56144",
+          "source": "pipe flow",
+          "flow": "not tested",
+          "ammonia_ppm": null,
+          "notes": "Not tested on this visit."
         }
       ]
     }
