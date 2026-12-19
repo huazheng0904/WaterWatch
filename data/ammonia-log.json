@@ -71,30 +71,27 @@
       "tide": "Falling, about 2 h before low (NOAA prediction, East Rutherford station 8530403: high 10:41 am, low 6:14 pm)",
       "rain_before": "No rain or snow in the days before",
       "blank_ppm": null,
-      "notes": "First screening visit. No river reference reading or blank was taken.",
+      "notes": "First screening visit. All three pipes were flowing. Strips read 0 at the read time in the directions. The 6.0 / 3.0 / 3.0 first written down were read about 30 minutes later, after the color had kept darkening; a tap-water check turned to 6 within 10 minutes, so late readings are not valid. No river reading or blank was taken.",
       "readings": [
         {
           "site": "NBC-PIPE",
           "source": "pipe flow",
           "flow": "flowing",
-          "ammonia_ppm": 6.0,
-          "notes": "Top of strip scale; true value may be higher."
+          "ammonia_ppm": 0.0
         },
         {
           "site": "56144",
           "source": "pipe flow",
           "flow": "flowing",
-          "ammonia_ppm": 3.0
+          "ammonia_ppm": 0.0
         },
         {
           "site": "56143",
           "source": "pipe flow",
           "flow": "flowing",
-          "ammonia_ppm": 3.0
+          "ammonia_ppm": 0.0
         }
-      ],
-      "quality": "suspect",
-      "quality_note": "Ammonia strip readings flagged as a likely testing error: this was the first time using the strips, and the testing method was not yet followed correctly. The observation that all three pipes were flowing in dry weather still stands."
+      ]
     },
     {
       "date": "2026-12-19",
