@@ -94,7 +94,7 @@
         }
       ],
       "quality": "suspect",
-      "quality_note": "Likely testing error: this was the first time using the strips, and the testing method was not yet followed correctly. Kept in the log for transparency but not used in the summary. The repeat visit on December 19 read 0."
+      "quality_note": "Ammonia strip readings flagged as a likely testing error: this was the first time using the strips, and the testing method was not yet followed correctly. The observation that all three pipes were flowing in dry weather still stands."
     },
     {
       "date": "2026-12-19",
@@ -102,27 +102,28 @@
       "tide": "Not recorded",
       "rain_before": "Not recorded",
       "blank_ppm": 0.0,
-      "notes": "Second screening visit, same three pipes as December 13; all three read 0. Blank strip read 0 ppm. Flow, tide and river readings not recorded.",
+      "notes": "Second screening visit, same three pipes. None of the pipes was flowing; strips were dipped in the water at each pipe mouth and all read 0. Blank 0 ppm, river 0 ppm.",
       "readings": [
         {
           "site": "NBC-PIPE",
-          "source": "pipe flow",
-          "flow": "not recorded",
+          "source": "water at pipe mouth",
+          "flow": "not flowing",
           "ammonia_ppm": 0.0
         },
         {
           "site": "56143",
-          "source": "pipe flow",
-          "flow": "not recorded",
+          "source": "water at pipe mouth",
+          "flow": "not flowing",
           "ammonia_ppm": 0.0
         },
         {
           "site": "56144",
-          "source": "pipe flow",
-          "flow": "not recorded",
+          "source": "water at pipe mouth",
+          "flow": "not flowing",
           "ammonia_ppm": 0.0
         }
-      ]
+      ],
+      "river_ppm": 0.0
     }
   ]
 }

@@ -79,7 +79,7 @@
 
     // status callout, computed from the latest visit
     var lv = d.visits[d.visits.length - 1];
-    var hasRiver = lv.readings.some(function (r) { return r.source === 'river' && r.ammonia_ppm != null; });
+    var hasRiver = lv.river_ppm != null || lv.readings.some(function (r) { return r.source === 'river' && r.ammonia_ppm != null; });
     var hasBlank = lv.blank_ppm != null;
     var msg = '<b>Status after ' + fmtDate(lv.date) + ':</b> ';
     if (over) msg += over + ' of ' + lastTested.length + ' tested pipes were flowing in dry weather with ammonia at or above the 1 ppm screening level. This is a lead, not a confirmed sewage source. ';
@@ -88,7 +88,10 @@
       var earlier = d.visits.slice(0, -1).filter(function (v) { return v.quality !== 'suspect' && v.readings.some(function (r) { return r.source !== 'river' && r.ammonia_ppm != null && r.ammonia_ppm >= BENCH; }); });
       if (earlier.length) msg += 'This disagrees with ' + earlier.map(function (v) { return fmtDate(v.date); }).join(', ') + ', when readings were at or above 1 ppm, so the results are inconclusive: the discharge may be intermittent, or one set of readings may be off. More dry-weather visits on different days and times are needed. ';
     }
-    if (suspect.length) msg += 'Readings from ' + suspect.map(function (v) { return fmtDate(v.date); }).join(', ') + ' are flagged as a likely testing error and are not used in this summary. ';
+    var flowedBefore = d.visits.slice(0, -1).some(function (v) { return v.readings.some(function (r) { return r.flow === 'flowing'; }); });
+    var dryNow = lv.readings.length && lv.readings.every(function (r) { return r.flow === 'not flowing' || r.flow === 'dry'; });
+    if (flowedBefore && dryNow) msg += 'None of the pipes was flowing on this visit, although all were flowing in dry weather on an earlier visit, so any dry-weather flow may be intermittent. ';
+    if (suspect.length) msg += 'Strip readings from ' + suspect.map(function (v) { return fmtDate(v.date); }).join(', ') + ' are flagged as a likely testing error and are not used in this summary. ';
     var need = [];
     if (!hasRiver) need.push('a river reading next to each pipe');
     if (!hasBlank) need.push('a blank strip');
@@ -136,14 +139,14 @@
     $('chartNote').textContent = 'Dark dots are each pipe\u2019s latest reading, lighter dots are earlier visits, and open dots are river readings taken beside the pipe, and gray dashed dots are flagged readings (likely testing error) that are not used in the summary. Readings at the top of the strip scale are drawn at the scale maximum.';
 
     // log table
-    var t = '<thead><tr><th>Date</th><th>Time</th><th>Site</th><th>Sample</th><th>Pipe flow</th><th class="num">Ammonia</th><th>Tide</th><th>Weather before</th><th class="num">Blank</th><th>Notes</th></tr></thead><tbody>';
+    var t = '<thead><tr><th>Date</th><th>Time</th><th>Site</th><th>Sample</th><th>Pipe flow</th><th class="num">Ammonia</th><th>Tide</th><th>Weather before</th><th class="num">Blank</th><th class="num">River</th><th>Notes</th></tr></thead><tbody>';
     d.visits.slice().reverse().forEach(function (v) {
       v.readings.forEach(function (r, ri) {
         var site = sites[r.site] || { name: r.site };
         t += '<tr><td class="nowrap">' + fmtDate(v.date) + '</td><td>' + esc(v.time) + '</td><td>' + esc(site.name) +
           (site.state_id ? '<br><span class="note">' + esc(site.state_id) + '</span>' : '') + '</td><td>' + esc(r.source || '') +
           '</td><td>' + esc(r.flow || '') + '</td><td class="num">' + ppmText(r.ammonia_ppm, max) + '</td><td>' + esc(v.tide || '') +
-          '</td><td>' + esc(v.rain_before || '') + '</td><td class="num">' + (v.blank_ppm == null ? 'not taken' : v.blank_ppm + ' ppm') +
+          '</td><td>' + esc(v.rain_before || '') + '</td><td class="num">' + (v.blank_ppm == null ? 'not taken' : v.blank_ppm + ' ppm') + '</td><td class="num">' + (v.river_ppm == null ? 'not taken' : v.river_ppm + ' ppm') +
           '</td><td>' + (v.quality === 'suspect' && ri === 0 ? '<b>Flagged: </b>' + esc(v.quality_note) + ' ' : '') + esc([r.notes, ri === 0 ? v.notes : ''].filter(Boolean).join(' ')) + '</td></tr>';
       });
     });
